@@ -52,7 +52,7 @@ func ParseFlags() (*Config, error) {
 	if cfg.Level < 1 || cfg.Level > 5 {
 		return nil, fmt.Errorf("level must be between 1 and 5")
 	}
-	if cfg.Threads < 1 || cfg.Threads > 100 {
+	if cfg.Threads < 1 || cfg.Threads > 10000 {
 		return nil, fmt.Errorf("threads must be between 1 and 100")
 	}
 
