@@ -121,6 +121,6 @@ go build -o assaultxss ./cmd/main.go
 
 ## Contact
 
-[COSTACT](mailto:anonymous.matrixtm26.dev@gmail.com)
+[CONTACT](mailto:anonymous.matrixtm26.dev@gmail.com)
 
 <p align="center"><b>&copy; 2023-2026 MatrixTM26</b></p>
