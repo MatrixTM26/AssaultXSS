@@ -1,103 +1,103 @@
 package config
 
 import (
-	"bufio"
-	"flag"
-	"fmt"
-	"os"
-	"strings"
+    "bufio"
+    "flag"
+    "fmt"
+    "os"
+    "strings"
 )
 
 const (
-	ToolName    = "AssaultXSS"
-	ToolVersion = "1.2.0"
+    ToolName = "AssaultXSS"
+    ToolVersion = "1.2.0"
 )
 
 type Config struct {
-	TargetURL        string
-	URLFile          string
-	Depth            int
-	Timeout          int
-	Threads          int
-	Param            string
-	Level            int
-	Verbose          bool
-	ExportFile       string
-	ExternalPayloads []string
-	URLs             []string
+    TargetURL string
+    URLFile string
+    Depth int
+    Timeout int
+    Threads int
+    Param string
+    Level int
+    Verbose bool
+    ExportFile string
+    ExternalPayloads []string
+    URLs []string
 }
 
 func ParseFlags() (*Config, error) {
-	cfg := &Config{}
+    cfg := &Config{}
 
-	var payloadFile string
+    var payloadFile string
 
-	flag.StringVar(&cfg.TargetURL, "u", "", "Target URL to scan (e.g. https://target.com/page?q=test)")
-	flag.StringVar(&cfg.URLFile, "L", "", "File containing list of URLs to scan")
-	flag.IntVar(&cfg.Depth, "d", 2, "Crawl depth for link discovery (default: 2)")
-	flag.IntVar(&cfg.Timeout, "t", 10, "HTTP request timeout in seconds (default: 10)")
-	flag.IntVar(&cfg.Threads, "T", 5, "Number of concurrent threads (default: 5)")
-	flag.StringVar(&cfg.Param, "p", "", "Specific parameter to test (optional, tests all if empty)")
-	flag.IntVar(&cfg.Level, "l", 1, "Payload level: 1=Basic, 2=Medium, 3=Advanced, 4=Expert, 5=Full (default: 1)")
-	flag.BoolVar(&cfg.Verbose, "V", false, "Enable verbose logging output")
-	flag.StringVar(&cfg.ExportFile, "e", "", "Export results to file (e.g. results.json or results.txt)")
-	flag.StringVar(&payloadFile, "W", "", "Load additional payloads from external file (one per line)")
+    flag.StringVar(&cfg.TargetURL, "u", "", "Target URL to scan (e.g. https://target.com/page?q=test)")
+    flag.StringVar(&cfg.URLFile, "L", "", "File containing list of URLs to scan")
+    flag.IntVar(&cfg.Depth, "d", 2, "Crawl depth for link discovery (default: 2)")
+    flag.IntVar(&cfg.Timeout, "t", 10, "HTTP request timeout in seconds (default: 10)")
+    flag.IntVar(&cfg.Threads, "T", 5, "Number of concurrent threads (default: 5)")
+    flag.StringVar(&cfg.Param, "p", "", "Specific parameter to test (optional, tests all if empty)")
+    flag.IntVar(&cfg.Level, "l", 1, "Payload level: 1=Basic, 2=Medium, 3=Advanced, 4=Expert, 5=Full (default: 1)")
+    flag.BoolVar(&cfg.Verbose, "V", false, "Enable verbose logging output")
+    flag.StringVar(&cfg.ExportFile, "e", "", "Export results to file (e.g. results.json or results.txt)")
+    flag.StringVar(&payloadFile, "W", "", "Load additional payloads from external file (one per line)")
 
-	flag.Usage = PrintHelp
-	flag.Parse()
+    flag.Usage = PrintHelp
+    flag.Parse()
 
-	if cfg.TargetURL == "" && cfg.URLFile == "" {
-		return nil, fmt.Errorf("no target specified — use -u <url> or -L <file>")
-	}
-	if cfg.Level < 1 || cfg.Level > 5 {
-		return nil, fmt.Errorf("level must be between 1 and 5")
-	}
-	if cfg.Threads < 1 || cfg.Threads > 10000 {
-		return nil, fmt.Errorf("threads must be between 1 and 100")
-	}
+    if cfg.TargetURL == "" && cfg.URLFile == "" {
+        return nil, fmt.Errorf("no target specified — use -u <url> or -L <file>")
+    }
+    if cfg.Level < 1 || cfg.Level > 5 {
+        return nil, fmt.Errorf("level must be between 1 and 5")
+    }
+    if cfg.Threads < 1 || cfg.Threads > 10000 {
+        return nil, fmt.Errorf("threads must be between 1 and 100")
+    }
 
-	if cfg.URLFile != "" {
-		urls, err := ReadLines(cfg.URLFile)
-		if err != nil {
-			return nil, fmt.Errorf("failed to read URL file: %v", err)
-		}
-		cfg.URLs = urls
-	}
-	if cfg.TargetURL != "" {
-		cfg.URLs = append(cfg.URLs, cfg.TargetURL)
-	}
+    if cfg.URLFile != "" {
+        urls, err := ReadLines(cfg.URLFile)
+        if err != nil {
+            return nil, fmt.Errorf("failed to read URL file: %v", err)
+        }
+        cfg.URLs = urls
+    }
+    if cfg.TargetURL != "" {
+        cfg.URLs = append(cfg.URLs, cfg.TargetURL)
+    }
 
-	if payloadFile != "" {
-		payloads, err := ReadLines(payloadFile)
-		if err != nil {
-			return nil, fmt.Errorf("failed to read payload file: %v", err)
-		}
-		cfg.ExternalPayloads = payloads
-		fmt.Printf("  [+] External payloads loaded: %d from %s\n", len(payloads), payloadFile)
-	}
+    if payloadFile != "" {
+        payloads, err := ReadLines(payloadFile)
+        if err != nil {
+            return nil, fmt.Errorf("failed to read payload file: %v", err)
+        }
+        cfg.ExternalPayloads = payloads
+        fmt.Printf("  [+] External payloads loaded: %d from %s\n", len(payloads), payloadFile)
+    }
 
-	return cfg, nil
+    return cfg, nil
 }
 
 func ReadLines(path string) ([]string, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	var lines []string
-	scanner := bufio.NewScanner(f)
-	for scanner.Scan() {
-		line := strings.TrimSpace(scanner.Text())
-		if line != "" && !strings.HasPrefix(line, "#") {
-			lines = append(lines, line)
-		}
-	}
-	return lines, scanner.Err()
+    f, err := os.Open(path)
+    if err != nil {
+        return nil, err
+    }
+    defer f.Close()
+    var lines []string
+    scanner := bufio.NewScanner(f)
+    for scanner.Scan() {
+        line := strings.TrimSpace(scanner.Text())
+        if line != "" && !strings.HasPrefix(line, "#") {
+            lines = append(lines, line)
+        }
+    }
+    return lines, scanner.Err()
 }
 
 func PrintHelp() {
-	fmt.Print(`
+    fmt.Print(`
  █████╗ ███████╗███████╗ █████╗ ██╗   ██╗██╗  ████████╗██╗  ██╗███████╗███████╗
 ██╔══██╗██╔════╝██╔════╝██╔══██╗██║   ██║██║  ╚══██╔══╝╚██╗██╔╝██╔════╝██╔════╝
 ███████║███████╗███████╗███████║██║   ██║██║     ██║    ╚███╔╝ ███████╗███████╗
